@@ -9,11 +9,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Pull OpenJDK 11
-        run: docker pull openjdk:11
+      - name: Pull Java 11
+        run: docker pull eclipse-temurin:11-jdk
 
       - name: Save Docker Image
-        run: docker save openjdk:11 -o openjdk11.tar
+        run: docker save eclipse-temurin:11-jdk -o openjdk11.tar
 
       - name: Upload Docker Image
         uses: actions/upload-artifact@v4
