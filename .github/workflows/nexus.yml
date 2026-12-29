@@ -1,0 +1,23 @@
+
+name: Download Nexus 3
+
+on:
+  workflow_dispatch:
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pull Nexus Image
+        run: docker pull --platform linux/amd64 sonatype/nexus3:latest
+
+      - name: Save Nexus Image
+        run: docker save sonatype/nexus3:latest -o nexus3.tar
+
+      - name: Upload Nexus Image
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus3
+          path: nexus3.tar
+          retention-days: 1
