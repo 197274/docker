@@ -1,5 +1,5 @@
 
-name: Download OpenJDK 11
+name: Download OpenJDK 17
 
 on:
   workflow_dispatch:
@@ -9,15 +9,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Pull Java 11
-        run: docker pull eclipse-temurin:11-jdk
+      - name: Pull Java 17
+        run: docker pull eclipse-temurin:17-jdk
 
       - name: Save Docker Image
-        run: docker save eclipse-temurin:11-jdk -o openjdk11.tar
+        run: docker save eclipse-temurin:17-jdk -o openjdk17.tar
 
       - name: Upload Docker Image
         uses: actions/upload-artifact@v4
         with:
-          name: openjdk11
-          path: openjdk11.tar
+          name: openjdk17
+          path: openjdk17.tar
           retention-days: 1
