@@ -1,5 +1,5 @@
 
-name: Download Nexus 3
+name: Download Nexus
 
 on:
   workflow_dispatch:
@@ -9,15 +9,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Pull Nexus Image
-        run: docker pull --platform linux/amd64 sonatype/nexus3:latest
+      - name: Download Nexus
+        run: |
+          wget -O nexus.tar.gz \
+          https://download.sonatype.com/nexus/3/nexus-3.87.1-01-unix.tar.gz
 
-      - name: Save Nexus Image
-        run: docker save sonatype/nexus3:latest -o nexus3.tar
+      - name: Check package
+        run: |
+          ls -lh nexus.tar.gz
+          tar -tzf nexus.tar.gz > /dev/null
 
-      - name: Upload Nexus Image
+      - name: Upload package
         uses: actions/upload-artifact@v4
         with:
-          name: nexus3
-          path: nexus3.tar
-          retention-days: 1
+          name: nexus-3.87.1
+          path: nexus.tar.gz
