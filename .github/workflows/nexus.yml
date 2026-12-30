@@ -7,20 +7,36 @@ on:
 jobs:
   download:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
 
     steps:
       - name: Download Nexus
         run: |
-          wget -O nexus.tar.gz \
-          https://download.sonatype.com/nexus/3/nexus-3.87.1-01-unix.tar.gz
+          URL="https://download.sonatype.com/nexus/3/sonatype-nexus-repository-3.87.1-01-assembly.zip"
 
-      - name: Check package
-        run: |
-          ls -lh nexus.tar.gz
-          tar -tzf nexus.tar.gz > /dev/null
+          for i in 1 2 3; do
+            echo "第 $i 次下载..."
 
-      - name: Upload package
+            if curl -fL \
+              --connect-timeout 30 \
+              --max-time 600 \
+              --retry 2 \
+              --progress-bar \
+              "$URL" \
+              -o nexus.zip; then
+              break
+            fi
+
+            rm -f nexus.zip
+            sleep 10
+          done
+
+          test -s nexus.zip
+          unzip -t nexus.zip
+
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: nexus-3.87.1
-          path: nexus.tar.gz
+          path: nexus.zip
+          retention-days: 7
