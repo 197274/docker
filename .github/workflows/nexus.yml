@@ -1,5 +1,5 @@
 
-name: Download Nexus
+name: Download Nexus Docker Image
 
 on:
   workflow_dispatch:
@@ -7,36 +7,25 @@ on:
 jobs:
   download:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
 
     steps:
-      - name: Download Nexus
+      - name: Pull Nexus Image
         run: |
-          URL="https://download.sonatype.com/nexus/3/sonatype-nexus-repository-3.87.1-01-assembly.zip"
+          docker pull sonatype/nexus3:3.87.1
 
-          for i in 1 2 3; do
-            echo "第 $i 次下载..."
+      - name: Save Docker Image
+        run: |
+          docker save sonatype/nexus3:3.87.1 -o nexus-image.tar
 
-            if curl -fL \
-              --connect-timeout 30 \
-              --max-time 600 \
-              --retry 2 \
-              --progress-bar \
-              "$URL" \
-              -o nexus.zip; then
-              break
-            fi
+      - name: Check Image
+        run: |
+          ls -lh nexus-image.tar
+          docker image inspect sonatype/nexus3:3.87.1
 
-            rm -f nexus.zip
-            sleep 10
-          done
-
-          test -s nexus.zip
-          unzip -t nexus.zip
-
-      - name: Upload artifact
+      - name: Upload Image
         uses: actions/upload-artifact@v4
         with:
-          name: nexus-3.87.1
-          path: nexus.zip
+          name: nexus-docker-3.87.1
+          path: nexus-image.tar
           retention-days: 7
